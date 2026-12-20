@@ -39,16 +39,75 @@
       white-space: pre-line;
       overflow-wrap: anywhere;
     }
+
+    textarea {
+      width: 100%;
+      margin: 16px 0;
+      padding: 12px;
+      border: 1px solid #b8ad98;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 18px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto 12px;
+    }
+
+    a {
+      color: #b3262e;
+      font-size: 18px;
+    }
   </style>
 </head>
 <body>
   <main>
     <p id="riddle"></p>
+    <div id="generator" hidden>
+      <p><label for="input">Napiš hádanku a stáhni si QR kód na dárek</label></p>
+      <textarea id="input" rows="5"></textarea>
+      <a id="download" hidden><img id="qr" alt="QR kód s hádankou">Stáhnout QR kód</a>
+      <p id="too-long" hidden>Hádanka je na QR kód moc dlouhá, zkrať ji.</p>
+    </div>
   </main>
+  <script src="qrcode.js"></script>
   <script>
+    // Printed codes contain this address and the "text" parameter, so neither may change.
+    const PAGE_URL = "https://vasatkoa.github.io/qr-text-display/";
+
+    const byId = (id) => document.getElementById(id);
     const text = new URLSearchParams(location.search).get("text")?.trim();
-    document.getElementById("riddle").textContent =
-      text || "Tady chybí hádanka. Naskenuj QR kód na dárku.";
+
+    if (text) {
+      byId("riddle").textContent = text;
+    } else {
+      byId("generator").hidden = false;
+      byId("input").addEventListener("input", showQr);
+    }
+
+    function showQr() {
+      const riddle = byId("input").value.trim();
+      byId("download").hidden = true;
+      byId("too-long").hidden = true;
+      if (!riddle) return;
+
+      const qr = qrcode(0, "M");
+      qr.addData(PAGE_URL + "?text=" + encodeURIComponent(riddle));
+      try {
+        qr.make();
+      } catch {
+        byId("too-long").hidden = false;
+        return;
+      }
+      const image = qr.createDataURL(10);
+      byId("qr").src = image;
+      byId("download").href = image;
+      byId("download").download = riddle.slice(0, 40) + ".gif";
+      byId("download").hidden = false;
+    }
   </script>
 </body>
 </html>
