@@ -143,10 +143,19 @@
         byId("too-long").hidden = false;
         return;
       }
-      const image = qr.createDataURL(10);
+      const cell = 10;
+      const margin = 4 * cell;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = qr.getModuleCount() * cell + 2 * margin;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "white";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.translate(margin, margin);
+      qr.renderTo2dContext(context, cell);
+      const image = canvas.toDataURL("image/jpeg", 1);
       byId("qr").src = image;
       byId("download").href = image;
-      byId("download").download = riddle.slice(0, 40) + ".gif";
+      byId("download").download = riddle.slice(0, 40) + ".jpg";
       byId("preview").href = query;
       byId("result").hidden = false;
     }
