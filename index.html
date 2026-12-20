@@ -70,6 +70,16 @@
       color: #b3262e;
       font-size: 18px;
     }
+
+    .button {
+      display: block;
+      margin-top: 20px;
+      padding: 12px;
+      background: #b3262e;
+      border-radius: 8px;
+      color: #fffaf0;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -79,7 +89,10 @@
     <div id="generator" hidden>
       <p><label for="input">Napiš hádanku a stáhni si QR kód na dárek</label></p>
       <textarea id="input" rows="5"></textarea>
-      <a id="download" hidden><img id="qr" alt="QR kód s hádankou">Stáhnout QR kód</a>
+      <div id="result" hidden>
+        <a id="download"><img id="qr" alt="QR kód s hádankou">Stáhnout QR kód</a>
+        <a id="preview" class="button" target="_blank">Náhled</a>
+      </div>
       <p id="too-long" hidden>Hádanka je na QR kód moc dlouhá, zkrať ji.</p>
     </div>
   </main>
@@ -101,12 +114,13 @@
 
     function showQr() {
       const riddle = byId("input").value.trim();
-      byId("download").hidden = true;
+      byId("result").hidden = true;
       byId("too-long").hidden = true;
       if (!riddle) return;
 
       const qr = qrcode(0, "M");
-      qr.addData(PAGE_URL + "?text=" + encodeURIComponent(riddle));
+      const query = "?text=" + encodeURIComponent(riddle);
+      qr.addData(PAGE_URL + query);
       try {
         qr.make();
       } catch {
@@ -117,7 +131,8 @@
       byId("qr").src = image;
       byId("download").href = image;
       byId("download").download = riddle.slice(0, 40) + ".gif";
-      byId("download").hidden = false;
+      byId("preview").href = query;
+      byId("result").hidden = false;
     }
   </script>
 </body>
