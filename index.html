@@ -27,6 +27,7 @@
       color: #fffaf0;
       font-size: 26px;
       text-align: center;
+      overflow-wrap: anywhere;
     }
 
     main {
@@ -49,9 +50,16 @@
       overflow-wrap: anywhere;
     }
 
+    label {
+      display: block;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    input,
     textarea {
       width: 100%;
-      margin: 16px 0;
+      margin: 6px 0 0;
       padding: 12px;
       border: 1px solid #b8ad98;
       border-radius: 8px;
@@ -63,7 +71,7 @@
       display: block;
       width: 100%;
       max-width: 280px;
-      margin: 0 auto 12px;
+      margin: 20px auto 12px;
     }
 
     a {
@@ -83,11 +91,14 @@
   </style>
 </head>
 <body>
-  <h1 id="heading" hidden>Tento dárek je pro:</h1>
+  <h1 id="heading" hidden>Tento dárek je pro toho:</h1>
   <main>
     <p id="riddle"></p>
     <div id="generator" hidden>
-      <p><label for="input">Napiš hádanku a stáhni si QR kód na dárek</label></p>
+      <p>Napiš hádanku a stáhni si QR kód na dárek</p>
+      <label for="title">Nadpis</label>
+      <input id="title">
+      <label for="input">Hádanka</label>
       <textarea id="input" rows="5"></textarea>
       <div id="result" hidden>
         <a id="download"><img id="qr" alt="QR kód s hádankou">Stáhnout QR kód</a>
@@ -98,18 +109,22 @@
   </main>
   <script src="qrcode.js"></script>
   <script>
-    // Printed codes contain this address and the "text" parameter, so neither may change.
+    // Printed codes contain this address and the "title" and "text" parameters, so none may change.
     const PAGE_URL = "https://vasatkoa.github.io/qr-text-display/";
 
     const byId = (id) => document.getElementById(id);
-    const text = new URLSearchParams(location.search).get("text")?.trim();
+    const params = new URLSearchParams(location.search);
+    const text = params.get("text")?.trim();
 
     if (text) {
-      byId("heading").hidden = false;
+      const title = params.get("title") ?? byId("heading").textContent;
+      byId("heading").textContent = title;
+      byId("heading").hidden = !title;
       byId("riddle").textContent = text;
     } else {
       byId("generator").hidden = false;
-      byId("input").addEventListener("input", showQr);
+      byId("title").value = byId("heading").textContent;
+      byId("generator").addEventListener("input", showQr);
     }
 
     function showQr() {
@@ -119,7 +134,8 @@
       if (!riddle) return;
 
       const qr = qrcode(0, "M");
-      const query = "?text=" + encodeURIComponent(riddle);
+      const title = byId("title").value.trim();
+      const query = "?title=" + encodeURIComponent(title) + "&text=" + encodeURIComponent(riddle);
       qr.addData(PAGE_URL + query);
       try {
         qr.make();
